@@ -1,0 +1,15 @@
+target/
+.env*
+.runtime/
+.venv/
+__pycache__/
+*.log
+.bsp/
+.metals/
+checkpoint/
+spark-warehouse/
+metastore_db/
+logs/
+.idea/
+*.pem
+*.key

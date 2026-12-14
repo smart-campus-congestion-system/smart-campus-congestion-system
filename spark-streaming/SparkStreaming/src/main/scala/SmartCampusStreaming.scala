@@ -26,7 +26,7 @@ object SmartCampusStreaming {
       sys.env.getOrElse("KAFKA_TOPIC", "campus_events")
 
     val mongoUri =
-      sys.env.getOrElse("MONGODB_URI", "mongodb://127.0.0.1:27018")
+      sys.env.getOrElse("MONGODB_URI", "mongodb://127.0.0.1:27017")
 
     val mongoDb =
       sys.env.getOrElse("MONGODB_DATABASE", "smart_campus")
@@ -35,7 +35,7 @@ object SmartCampusStreaming {
       sys.env.getOrElse("MONGODB_COLLECTION", "streaming_metrics")
 
     val locationsPath =
-      sys.env.getOrElse("LOCATIONS_CSV", "../data/campus_locations.csv")
+      sys.env.getOrElse("LOCATIONS_CSV", "../../data-processing/data/campus_locations.csv")
 
     val checkpoint =
       sys.env.getOrElse(
@@ -66,7 +66,7 @@ object SmartCampusStreaming {
       .format("kafka")
       .option("kafka.bootstrap.servers", kafkaServers)
       .option("subscribe", topic)
-      .option("startingOffsets", "latest")
+      .option("startingOffsets", sys.env.getOrElse("STARTING_OFFSETS", "latest"))
       .option("failOnDataLoss", "false")
       .load()
 
@@ -136,7 +136,7 @@ object SmartCampusStreaming {
       )
       .withColumn("processed_at", current_timestamp())
 
-    val query = aggregated.writeStream
+    val writer = aggregated.writeStream
       .outputMode("update")
       .option("checkpointLocation", checkpoint)
       .foreachBatch { (batchDF: DataFrame, batchId: Long) =>
@@ -212,7 +212,9 @@ object SmartCampusStreaming {
           }
         }
       }
-      .start()
+    if (sys.env.get("BOUNDED").contains("true"))
+      writer.trigger(org.apache.spark.sql.streaming.Trigger.AvailableNow())
+    val query = writer.start()
 
     println(
       s"Spark Streaming started. Kafka=$kafkaServers, topic=$topic"

@@ -1,12 +1,13 @@
 import csv
+import os
 import random
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-random.seed(42)
+random.seed(int(os.getenv("CAMPUS_SEED", "42")))
 
-data_dir = Path(__file__).resolve().parent / "data"
+data_dir = Path(os.getenv("CAMPUS_DATA", Path(__file__).resolve().parent / "data"))
 
 with open(data_dir / "campus_locations.csv", newline="") as file:
     locations = list(csv.DictReader(file))
@@ -19,7 +20,7 @@ for i in range(5000):
     location = random.choice(locations)
     student_id = f"S{i + 1:05d}"
 
-    day = random.randint(0, 29)
+    day = random.randrange(int(os.getenv("CAMPUS_DAYS", "30")))
 
     # Higher activity during peak hours
     hour = random.choices(

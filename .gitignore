@@ -1,0 +1,9 @@
+target/
+.bsp/
+.metals/
+
+.env
+.env.*
+data/
+.idea/
+.bloop/

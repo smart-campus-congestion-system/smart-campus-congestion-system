@@ -25,8 +25,11 @@ lazy val root = (project in file("."))
     Compile / run / javaOptions ++= sparkJavaOptions,
     Test / javaOptions ++= sparkJavaOptions,
     libraryDependencies ++= Seq(
-      "org.apache.spark" %% "spark-sql" % "3.5.1",
-      "org.apache.spark" %% "spark-mllib" % "3.5.1",
+      "org.apache.spark" %% "spark-sql" % "3.5.5",
+      "org.apache.spark" %% "spark-mllib" % "3.5.5",
       "org.scalatest" %% "scalatest" % "3.2.17" % Test
     )
   )
+
+ libraryDependencies += "org.mongodb" % "mongodb-driver-sync" % "5.2.1"
+libraryDependencies += "org.apache.spark" %% "spark-sql-kafka-0-10" % "3.5.5"

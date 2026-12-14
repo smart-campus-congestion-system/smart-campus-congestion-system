@@ -37,6 +37,7 @@ object SparkPredictionRunner {
         SparkData.readLocations(spark, locationsPath)
 
       println(s"Number of events: ${events.count()}")
+      import spark.implicits._
       val ids =
         events.select("event_id").as[String].collect()
 
@@ -62,7 +63,7 @@ object SparkPredictionRunner {
       )
 
       val observations =
-        SparkCongestion.buildObservations(events, locations)
+        SparkCongestion.buildObservations(events.dropDuplicates("event_id"), locations)
       val locationWindow =
         Window
           .partitionBy("location_id", "event_date")
@@ -82,7 +83,9 @@ object SparkPredictionRunner {
             "day_of_week",
             dayofweek(col("interval_start")).cast("double")
           )
-          .filter(col("next_congested").isNotNull)
+          .withColumn("next_time", lead(col("interval_start"), 1).over(locationWindow))
+          .filter(col("next_congested").isNotNull &&
+            (col("next_time").cast("long") - col("interval_start").cast("long") === 900))
       val featureColumns = Array(
         "hour",
         "day_of_week",

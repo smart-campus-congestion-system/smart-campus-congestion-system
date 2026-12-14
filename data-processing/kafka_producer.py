@@ -25,7 +25,10 @@ file_path = (
     / "campus_events.csv"
 )
 
+file_path = Path(os.getenv('CAMPUS_DATA', file_path.parent)) / file_path.name
 count = 0
+delay = float(os.getenv("EVENT_DELAY", "0.1"))
+pending = []
 
 print("Starting Kafka Producer...")
 
@@ -34,18 +37,25 @@ try:
         reader = csv.DictReader(file)
 
         for event in reader:
-            producer.send(
+            pending.append(producer.send(
                 topic,
                 key=event["location_id"].encode("utf-8"),
                 value=event
-            ).get(timeout=10)
+            ))
+            if delay or len(pending) >= 500:
+                for future in pending:
+                    future.get(timeout=30)
+                pending.clear()
 
             count += 1
-            print(f"Event {count} sent: {event}")
+            if delay:
+                print(f"Event {count} sent: {event}")
 
-            time.sleep(0.1)
+            time.sleep(delay)
 
     producer.flush()
+    for future in pending:
+        future.get(timeout=30)
     print("All events sent successfully!")
     print("Total events sent:", count)
 

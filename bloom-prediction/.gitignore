@@ -1,0 +1,9 @@
+target/
+.bsp/
+.idea/
+.vscode/
+.env
+.metals/
+.sbt-boot/
+.sbt-global/
+.bsp/

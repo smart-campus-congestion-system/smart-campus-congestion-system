@@ -1,0 +1,9 @@
+location_id,location_name,capacity
+L01,Main Cafeteria,500
+L02,Science Cafeteria,350
+L03,Central Library,800
+L04,Computer Lab A,120
+L05,Computer Lab B,120
+L06,Engineering Lab,150
+L07,Student Center,600
+L08,North Cafeteria,300
